@@ -1,0 +1,2 @@
+# Keep every file exactly as committed: the prediction ledger stores hashes of its files.
+* -text

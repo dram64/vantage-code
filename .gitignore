@@ -1,0 +1,18 @@
+node_modules/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.env.*
+*.local
+.zig-cache/
+
+# Downloads stay out, except the small public-domain fixtures.
+lab/**/raw/*
+!lab/landing/raw/MER?.TAB
+!lab/landing/raw/meg?90n000cb.img
+!lab/landing/raw/air.npz
+!lab/planets/raw/galileo/
+
+# Written by lab/flight/run.mjs
+public/lab/flight/results.json

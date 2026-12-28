@@ -1,0 +1,33 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r requirements.txt
+      - run: npm ci --ignore-scripts
+      - name: Compile the C++ to WebAssembly
+        run: |
+          export ZIG="$(python -c "import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent / 'zig')")"
+          node lab/flight/build.mjs
+      # Downloaded once from the publishers, then kept. If a site is down, those tests skip.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            lab/lost/raw
+            lab/debris/raw/vectors
+          key: test-data-${{ hashFiles('scripts/get_test_data.py') }}
+      - run: python scripts/get_test_data.py
+        continue-on-error: true
+      - run: python run_tests.py

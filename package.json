@@ -1,0 +1,12 @@
+{
+  "name": "vantage-code",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test lab/flight/climb.test.mjs lab/flight/jet.test.mjs lab/flight/rocket.test.mjs lab/flight/tunnel.test.mjs"
+  },
+  "devDependencies": {
+    "satellite.js": "7.2.0"
+  }
+}

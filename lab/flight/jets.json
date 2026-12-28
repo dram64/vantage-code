@@ -1,0 +1,43 @@
+{
+  "note": "Real jets used to check lab/flight/engine/jet.cpp. The four FIT constants were set on the F-16 only; the others are blind tests. They miss most on top speed: see jet.test.mjs. Every design value is the real aircraft's: published, or measured on NASA's three-view drawing scaled by the published span (body width, tail ratio, front-edge sweep). Thickness is the average of root and tip.",
+  "sources": {
+    "sp468": "https://web.archive.org/web/2010/http://www.hq.nasa.gov/office/pao/History/SP-468/app-a3.htm",
+    "airfoils": "https://m-selig.ae.illinois.edu/ads/aircraft.html",
+    "tp1538": "https://ntrs.nasa.gov/citations/19800005879"
+  },
+  "jets": [
+    { "id": "f16", "name": "F-16A", "fit": true,
+      "design": { "wing": 27.87, "span": 9.144, "sweep": 40, "thick": 0.04, "length": 14.5, "width": 1.5, "engines": 1, "thrust": 106.0, "fuel": 3.16, "tail": 0.21, "skin": "aluminium" },
+      "real": { "empty": 6607, "mach": 2.02 },
+      "alsoPublished": { "empty": 7070, "mach": 2.05, "ceiling": 15239, "seaMach": 1.2, "climb": 254 },
+      "from": { "real": "sp468", "wing": "tp1538", "span": "tp1538", "length": "sp468", "thick": "airfoils", "thrust": "sp468", "fuel": "https://aerospaceweb.org/aircraft/fighter/f16", "alsoPublished": "https://aerospaceweb.org/aircraft/fighter/f16", "drawing": "https://www.nasa.gov/wp-content/uploads/2023/03/eg-0034-01.png" } },
+    { "id": "f104", "name": "F-104G",
+      "design": { "wing": 18.22, "span": 6.68, "sweep": 27, "thick": 0.0336, "length": 16.7, "width": 2.08, "engines": 1, "thrust": 69.4, "fuel": 2.64, "tail": 0.24, "skin": "aluminium" },
+      "real": { "empty": 6348, "mach": 2.0, "ceiling": 15240, "seaMach": 1.13, "climb": 244, "drag0": 0.0172, "liftToDrag": 9.2 },
+      "alsoPublished": { "empty": 6387, "mach": 2.2, "ceiling": 17680 },
+      "from": { "real": "sp468", "thick": "airfoils", "fuel": "https://aerospaceweb.org/aircraft/fighter/f104", "alsoPublished": "https://aerospaceweb.org/aircraft/fighter/f104", "drawing": "https://www.nasa.gov/wp-content/uploads/2023/03/eg-0044-02.png" } },
+    { "id": "f4", "name": "F-4E",
+      "design": { "wing": 49.24, "span": 11.67, "sweep": 52, "thick": 0.047, "length": 19.2, "width": 2.7, "engines": 2, "thrust": 79.6, "fuel": 5.62, "tail": 0.164, "skin": "aluminium" },
+      "real": { "empty": 13397, "mach": 2.25, "ceiling": 18044, "seaMach": 1.2, "climb": 275, "drag0": 0.0224, "liftToDrag": 8.58 },
+      "alsoPublished": { "empty": 13757, "mach": 2.17, "ceiling": 17905, "climb": 142 },
+      "from": { "real": "sp468", "thick": "airfoils", "fuel": "https://aerospaceweb.org/aircraft/fighter/f4", "alsoPublished": "https://aerospaceweb.org/aircraft/fighter/f4", "drawing": "https://www.nasa.gov/wp-content/uploads/2023/03/eg-0025-02.png" } },
+    { "id": "f5", "name": "F-5E",
+      "design": { "wing": 17.28, "span": 8.17, "sweep": 32, "thick": 0.048, "length": 14.7, "width": 2.08, "engines": 2, "thrust": 22.24, "fuel": 2.03, "tail": 0.233, "skin": "aluminium" },
+      "real": { "empty": 4349, "mach": 1.51, "ceiling": 16398, "seaMach": 1.17, "climb": 145, "drag0": 0.02, "liftToDrag": 10 },
+      "alsoPublished": { "empty": 4410, "mach": 1.64, "ceiling": 15790, "climb": 175 },
+      "from": { "real": "sp468", "thick": "airfoils", "fuel": "https://aerospaceweb.org/aircraft/fighter/f5", "alsoPublished": "https://aerospaceweb.org/aircraft/fighter/f5", "drawing": "https://www.nasa.gov/wp-content/uploads/2023/03/eg-0026-01.png" } },
+    { "id": "f15", "name": "F-15C",
+      "design": { "wing": 56.48, "span": 13.05, "sweep": 45, "thick": 0.048, "length": 19.43, "width": 3.0, "engines": 2, "thrust": 106.3, "fuel": 6.1, "tail": 0.185, "skin": "titanium" },
+      "real": { "empty": 13018, "mach": 2.54, "ceiling": 19202, "seaMach": 1.21 },
+      "alsoPublished": { "empty": 12975, "mach": 2.5, "ceiling": 19810, "climb": 254 },
+      "from": { "real": "sp468", "thick": "airfoils", "fuel": "https://aerospaceweb.org/aircraft/fighter/f15", "alsoPublished": "https://aerospaceweb.org/aircraft/fighter/f15", "drawing": "https://www.nasa.gov/wp-content/uploads/2023/03/eg-0031-01.png" } },
+    { "id": "f18", "name": "F/A-18C",
+      "design": { "wing": 37.16, "span": 11.43, "sweep": 27, "thick": 0.0425, "length": 17.07, "width": 2.47, "engines": 2, "thrust": 71.2, "fuel": 4.93, "tail": 0.18, "skin": "aluminium" },
+      "real": { "empty": 10455, "mach": 1.8, "ceiling": 15240, "climb": 229 },
+      "from": { "real": "https://aerospaceweb.org/aircraft/fighter/f18", "thick": "airfoils", "drawing": "https://www.nasa.gov/wp-content/uploads/2023/03/eg-0037-01.png" } },
+    { "id": "f8", "name": "F-8H",
+      "design": { "wing": 34.84, "span": 10.9, "sweep": 48, "thick": 0.055, "length": 16.5, "width": 1.57, "engines": 1, "thrust": 71.2, "fuel": 4.24, "tail": 0.145, "skin": "aluminium" },
+      "real": { "empty": 8482, "mach": 1.75, "ceiling": 15545, "seaMach": 1.0, "climb": 118, "drag0": 0.0133, "liftToDrag": 12.8 },
+      "from": { "real": "sp468", "thick": "airfoils", "fuel": "https://aerospaceweb.org/aircraft/fighter/f8", "drawing": "https://www.nasa.gov/wp-content/uploads/2023/03/eg-0028-01.png" } }
+  ]
+}

@@ -1,0 +1,18 @@
+name: vantage-debris
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: debris
+      POSTGRES_PASSWORD: ${DEBRIS_PASSWORD:?Run python lab/debris/warehouse.py}
+      TZ: UTC
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "debris"]
+      interval: 2s
+      retries: 15
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - data:/var/lib/postgresql/data
+volumes:
+  data: {}
