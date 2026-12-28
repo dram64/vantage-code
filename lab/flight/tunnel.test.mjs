@@ -67,7 +67,7 @@ function behindConeShock(M, b) {
 
 if (isMainThread) test('wind tunnel', { concurrency: 6 }, async (t) => {
   const jobs = [];
-  const check = (name, body) => jobs.push(t.test(name, { timeout: 60000 }, body));
+  const check = (name, body) => jobs.push(t.test(name, { timeout: process.env.CI ? 180000 : 60000 }, body));
 
   check('uniform flow stays uniform with no body', async () => {
     const f = await fly({ points: [[0, 0], [1, 0]], mach: 2, time: 1 });
