@@ -15,6 +15,9 @@ const results = (id) => {
 const off = ({ real, ours }, k) => ours[k] / real[k] - 1;
 const near = (got, want, by, what) => assert.ok(Math.abs(got - want) <= by, `${what}: ${got}, wanted ${want} within ${by}`);
 
+// Shared CI machines are slower than a desktop, so only the stopwatch limits are looser there.
+const SLOW = process.env.CI ? 3 : 1;
+
 test('the F-16 the constants were set on', () => {
   const f = results('f16');
   near(off(f, 'empty'), 0, 0.01, 'empty weight');
@@ -104,7 +107,7 @@ test('improve finds a better jet with no problems, and quickly', () => {
     assert.ok(pick[goal](result) > pick[goal](before) * 1.02, `${id} ${goal}`);
     assert.deepEqual(result.problems, [], `${id} ${goal}`);
     for (const k of ['wing', 'span', 'thrust']) assert.ok(next[k] >= LIMITS[k][0] && next[k] <= LIMITS[k][1]);
-    assert.ok(took < 600, `${took} ms`);
+    assert.ok(took < 600 * SLOW, `${took} ms`);
   }
   const held = jet.improve('climb', F16, { ranges: { thrust: [106, 106], skin: ['aluminium'] } });
   assert.equal(held.design.thrust, 106);
@@ -118,5 +121,5 @@ test('sensitivity and speed', () => {
   assert.ok(s.find((x) => x.input === 'fuel').up.range > 0);
   const start = performance.now();
   for (let i = 0; i < 200; i++) jet.evaluate({ ...F16, wing: 25 + i / 50 });
-  assert.ok((performance.now() - start) / 200 < 5);
+  assert.ok((performance.now() - start) / 200 < 5 * SLOW);
 });

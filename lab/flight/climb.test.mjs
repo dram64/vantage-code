@@ -18,7 +18,7 @@ test('every ready-made jet finds a way to its top speed', () => {
   for (const { id, design } of PRESETS) {
     const start = performance.now(), path = quickestClimb(jet.envelope(design)), took = performance.now() - start, top = jet.evaluate(design).top;
     assert.ok(Math.abs(path.at(-1).mach - top.mach) < 0.12, `${id} ${path.at(-1)?.mach} ${top.mach}`);
-    assert.ok(path.every((p, i) => p.power > 0 && (!i || p.t > path[i - 1].t)) && took < 400, `${id} ${took}`);
+    assert.ok(path.every((p, i) => p.power > 0 && (!i || p.t > path[i - 1].t)) && took < 400 * (process.env.CI ? 3 : 1), `${id} ${took}`);
     assert.ok(Math.abs(climbAt(path, 1e9).speed - path.at(-1).mach * sound(path.at(-1).height)) < 1e-6);
   }
 });
