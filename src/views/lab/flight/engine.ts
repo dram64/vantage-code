@@ -14,7 +14,8 @@ export async function instantiate(bytes: BufferSource): Promise<Engine> {
 }
 
 export async function loadEngine(name: 'rocket' | 'jet' | 'tunnel'): Promise<Engine> {
-  const res = await fetch(`${import.meta.env.BASE_URL}lab/flight/${name}.wasm`);
+  // Asks the server whether its copy is newer, so the page never runs on yesterday’s physics.
+  const res = await fetch(`${import.meta.env.BASE_URL}lab/flight/${name}.wasm`, { cache: 'no-cache' });
   if (!res.ok) throw new Error('The physics engine did not load.');
   return instantiate(await res.arrayBuffer());
 }
