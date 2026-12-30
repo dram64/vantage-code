@@ -2,7 +2,7 @@
 
 > Copied from the full VANTAGE project, so it names some files that are not in this repository. The page, the downloaded orbits and the trained models are not here. `store/` is a copy made on 28 December 2026; the daily job adds to the original.
 
-Predicts where 2,700 tracked pieces of space debris will be, saves each prediction before the answer exists, then scores it when new tracking arrives.
+Predicts where about 2,300 pieces of space debris will be each day, saves each prediction before the answer exists, then scores it when new tracking arrives.
 
 ## Run
 

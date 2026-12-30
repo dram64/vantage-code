@@ -31,7 +31,7 @@ export function knobs(d: RocketDesign): Knob[] {
     { key: 'slim', label: 'A 10% slimmer body', set: (x) => ({ ...x, diameter: x.diameter * 0.9 }) },
     { key: 'light', label: '10% thinner walls', set: (x) => ({ ...x, strength: x.strength * 0.9 }) },
     { key: 'strong', label: '10% thicker walls', set: (x) => ({ ...x, strength: x.strength * 1.1 }) },
-    { key: 'fins', label: 'Half a metre more fin', set: (x) => ({ ...x, fin: x.fin + 0.5 }) },
+    { key: 'fins', label: 'Half a meter more fin', set: (x) => ({ ...x, fin: x.fin + 0.5 }) },
   ];
 }
 

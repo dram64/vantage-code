@@ -17,11 +17,11 @@ SOURCES = [
 ]
 LIMITS = [
     'The flight back in time gives the year, not the launch. Several launches in 1966 fit 2020 SO about as well as Surveyor 2.',
-    'We added a small sideways push from sunlight after a first try without it missed the Earth by 14 Moon distances. Its size comes from the sightings, but adding it was a choice made after seeing that miss.',
+    'I added a small sideways push from sunlight after a first try without it missed the Earth by 14 Moon distances. Its size comes from the sightings, but I chose to add it after seeing that miss.',
     'The clouds use catalogue orbits rounded to three decimals. The catalogue does not say which way a craft was heading, so every direction that fits is included.',
-    'The catalogue does not say which craft are still followed. We list rocket stages, covers and parts, and spacecraft launched before 1975.',
-    'A path that comes home shows a close visit to Earth. That can be a launch or only a flyby.',
-    'A match is a candidate until an observatory confirms it.',
+    'The catalogue does not say which craft are still followed. The list has rocket stages, covers and parts, and spacecraft launched before 1975.',
+    'A returning path shows a close visit to Earth. That can be a launch or only a flyby.',
+    'Matches have not been confirmed by an observatory.',
     'Asteroids seen for less than 10 days cannot be tested this way and were left out.',
 ]
 

@@ -249,8 +249,8 @@ def exam(model, part='exam', helped=True, talk=False):
 
 # ---------- for the page ----------
 LIMITS = [
-    'We wrote the questions and the correct answers ourselves, so they reflect what we thought to ask.',
-    'The practice questions, which we tuned the instructions on, are kept apart from the exam.',
+    'I wrote the questions and the correct answers, so they reflect what I thought to ask.',
+    'The practice questions, which I tuned the instructions on, are kept apart from the test.',
     'A query can run and still answer a slightly different question. That is why the SQL is always shown.',
     'The model is small enough to run on a home computer. A larger one would probably do better.',
 ]

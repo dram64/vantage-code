@@ -25,7 +25,7 @@ ENV = DB / '.env'
 PORT = 55432
 LAUNCHES = {'1993-036': 'Cosmos 2251', '1997-051': 'Iridium 33', '1999-025': 'Fengyun 1C', '2019-006': 'Microsat-R'}
 LIMITS = [
-    'The daily record is young: it began on 23 December 2026. Early figures can still move a lot.',
+    'The daily record is young: it began on December 23, 2026. Early figures can still move a lot.',
     'The “actual” spot is the next public tracking orbit, not a direct measurement, so it has errors of its own.',
     'Only pieces tracked again within 12 hours of the target time can be checked. The rest are counted, not hidden.',
     'The Sun comparison uses past orbits replayed in order, 2019 to 2024, not saved predictions. It shows the two go together, not that one causes the other.',
