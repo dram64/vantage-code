@@ -21,7 +21,6 @@ Credit here does not mean that any of these organizations endorse this project.
 | Data | Source | Terms |
 |---|---|---|
 | Mars weather on the two rover landing days | OpenMARS, [doi 10.21954/ou.rd.7352270](https://doi.org/10.21954/ou.rd.7352270) | CC BY-NC-ND 4.0, not republished |
-| Spacecraft readings | ESA Anomaly Dataset, Mission 1 (De Canio, Kotowski, Haskamp and others), [Zenodo](https://zenodo.org/records/15237121), [paper](https://arxiv.org/abs/2406.17826) | CC BY 3.0 IGO |
 | Planet positions DE440s | [NASA NAIF](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/) | Public domain |
 | Telescope sightings and asteroid orbits | [Minor Planet Center](https://minorplanetcenter.net/data) | Reusable with credit |
 | Sightings of 2020 SO, 2018 AV2 and 2010 KQ | Bill Gray, [Project Pluto](https://www.projectpluto.com/pluto/mpecs/pseudo.htm) | Used for the calculation, not republished |

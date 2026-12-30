@@ -10,7 +10,6 @@ VANTAGE is a space and flight web app: <https://vantage.desiramirez.com>. This r
 | Mars landing | `lab/landing/`, `src/views/lab/landing/` | Flies the Spirit and Opportunity capsules through recorded Mars weather. Python for the study, TypeScript for the page, and a test that compares the two. |
 | Lost spacecraft | `lab/lost/` | Fits orbits to telescope sightings and flies them back to 1957 to see whether an object left Earth. |
 | Space junk | `lab/debris/` | Predicts where tracked debris will be, saves the prediction with a signed timestamp, then scores it. PostgreSQL schema, checks and queries in `db/`. |
-| Spacecraft anomalies | `lab/doctor/` | Finds odd moments in real spacecraft readings and suggests a cause. |
 | Planet physics | `lab/planets/` | Falls, jumps, wind, heat, skin burns and sound on other worlds. |
 | Graphics | `src/views/solar/planetShaders.ts`, `src/data/solar/elements.ts`, `src/views/lab/planets/walk/` | Planet shaders, planet positions, ray-marched clouds and walkable ground. `Clouds.tsx` and `terrain.ts` import other app files, so they are here to read, not to run. |
 
@@ -36,7 +35,7 @@ python -m venv .venv
 pip install -r requirements.txt
 npm ci
 python run_tests.py               # everything, about a minute
-python run_tests.py doctor        # one part
+python run_tests.py debris        # one part
 ```
 
 The compiled WebAssembly files are included, so no compiler is needed. To rebuild them, use Zig, which `requirements.txt` installs and which serves here only as a C++ compiler. Set `ZIG` to the path this prints, then build:

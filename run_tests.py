@@ -1,4 +1,4 @@
-"""Runs every test, one process per part: python run_tests.py [flight landing lost debris doctor planets]
+"""Runs every test, one process per part: python run_tests.py [flight landing lost debris planets]
 
 Each folder is a set of scripts with its own fetch.py and run.py, so they cannot share one pytest process.
 """
@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-PARTS = ['flight', 'landing', 'lost', 'debris', 'doctor', 'planets']
+PARTS = ['flight', 'landing', 'lost', 'debris', 'planets']
 
 
 def run(part):

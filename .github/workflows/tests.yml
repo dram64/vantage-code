@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [flight, landing, lost, debris, doctor, planets]
+        part: [flight, landing, lost, debris, planets]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
