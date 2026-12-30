@@ -5,6 +5,9 @@ import test from 'node:test';
 import { instantiate } from '../../src/views/lab/flight/engine.ts';
 import { createJet, F16, F16_TUNNEL, LIMITS, PRESETS } from '../../src/views/lab/flight/jetsim.ts';
 
+// Shared CI machines are slower than a desktop, so only the stopwatch limits are looser there.
+const SLOW = process.env.CI ? 3 : 1;
+
 const read = (p) => readFileSync(new URL(p, import.meta.url));
 const jet = createJet(await instantiate(read('../../public/lab/flight/jet.wasm')));
 const { jets } = JSON.parse(read('jets.json'));
@@ -14,9 +17,6 @@ const results = (id) => {
 };
 const off = ({ real, ours }, k) => ours[k] / real[k] - 1;
 const near = (got, want, by, what) => assert.ok(Math.abs(got - want) <= by, `${what}: ${got}, wanted ${want} within ${by}`);
-
-// Shared CI machines are slower than a desktop, so only the stopwatch limits are looser there.
-const SLOW = process.env.CI ? 3 : 1;
 
 test('the F-16 the constants were set on', () => {
   const f = results('f16');
@@ -33,8 +33,8 @@ test('the F-16 the constants were set on', () => {
 
 // Measured errors, not targets: signed error in empty weight, top Mach, ceiling and climb. A change here means the physics changed.
 const BLIND = {
-  f104: [-0.09, -0.19, 0.02, -0.23], f4: [-0.09, -0.16, 0.12, -0.09], f5: [0.02, -0.33, 0, -0.03],
-  f15: [0.15, -0.25, 0.04, null], f18: [-0.04, 0.08, 0.28, 0.09], f8: [-0.18, -0.05, 0.07, 0.26],
+  f104: [0.04, -0.20, -0.02, -0.31], f4: [-0.10, -0.16, 0.12, -0.09], f5: [0.10, -0.33, -0.03, -0.08],
+  f15: [0.13, -0.25, 0.04, null], f18: [-0.05, 0.08, 0.29, 0.10], f8: [-0.18, -0.05, 0.07, 0.26],
 };
 for (const [id, errors] of Object.entries(BLIND)) {
   test(`blind check: ${id}`, () => {
@@ -77,6 +77,19 @@ test('what stops it, and what is wrong with it', () => {
   for (const p of PRESETS) assert.deepEqual(jet.evaluate(p.design).problems, [], p.id);
 });
 
+test('a body far too big for its wing cannot fly, however strong the engine', () => {
+  const whale = { ...F16, wing: 12, span: 6, sweep: 10, thick: 0.03, length: 22, width: 4, tail: 0.3 };
+  for (const thrust of [20, 80, 160]) for (const engines of [1, 2]) assert.ok(jet.evaluate({ ...whale, thrust, engines }).problems.some((p) => p.code === 'unsteady'), `${engines} x ${thrust}`);
+  assert.ok(jet.evaluate({ ...F16, width: 4, length: 20 }).weight.body > 2 * jet.evaluate(F16).weight.body);
+});
+
+test('a big body on stub wings cannot fly, even with the strongest engine', () => {
+  for (const width of [2, 2.4, 2.8, 3.2, 4]) for (const wing of [12, 16]) for (const thrust of [120, 160]) for (const length of [18, 22]) {
+    const r = jet.evaluate({ ...F16, wing, span: 6, sweep: 25, thick: 0.05, length, width, thrust, fuel: 3, tail: 0.4 });
+    assert.ok(r.problems.length, `${width} m wide, ${length} m long, ${wing} m2, ${thrust} kN`);
+  }
+});
+
 test('every allowed design gives finite, sane numbers', () => {
   let seed = 7;
   const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -88,6 +101,11 @@ test('every allowed design gives finite, sane numbers', () => {
     assert.ok(!flat.includes('null') && !flat.includes('undefined'), JSON.stringify(d));
     assert.ok(r.weight.empty > 1000 && r.weight.empty < 140000 && r.top.mach >= 0 && r.top.mach <= 3.4 && r.ceiling <= 25000 && r.sustained.g <= 9.001, `${JSON.stringify(d)} ${flat}`);
   }
+});
+
+test('all but one of the real jets pass their own checks', () => {
+  // Our tail sum asks for more than the F-8 really had. It is said on the research page.
+  assert.deepEqual(jets.filter((j) => jet.evaluate(j.design).problems.length).map((j) => j.id), ['f8']);
 });
 
 test('charts', () => {

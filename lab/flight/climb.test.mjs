@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { climbAt, indicated, quickestClimb, sound, takeOff } from '../../src/views/lab/flight/climb.ts';
+import { abortRun, climbAt, indicated, quickestClimb, sound, takeOff } from '../../src/views/lab/flight/climb.ts';
 import { instantiate } from '../../src/views/lab/flight/engine.ts';
 import { createJet, PRESETS } from '../../src/views/lab/flight/jetsim.ts';
 
@@ -31,6 +31,14 @@ test('the run along the runway leads into the climb without a jump', () => {
     assert.ok(Math.abs(off.range - run) < 1e-6 && Math.abs(off.speed - lift) < 1e-6 && off.height === 0, id);
     assert.equal(path.at(-1).mach, climb.at(-1).mach);
     assert.ok(path.every((p, i) => !i || p.speed - path[i - 1].speed < 60), id);
+  }
+});
+
+test('a run that is too long never leaves the ground and stops on the runway', () => {
+  for (const run of [2501, 6439, 39299]) {
+    const path = abortRun(run, 140, 2500), end = path.at(-1);
+    assert.ok(path.every((p, i) => p.height === 0 && p.speed < 140 && (!i || (p.t > path[i - 1].t && p.range >= path[i - 1].range))), String(run));
+    assert.ok(Math.abs(end.range - 2500) < 1e-6 && end.speed === 0);
   }
 });
 

@@ -5,8 +5,8 @@ export type JetInput = keyof JetDesign;
 export type NumericInput = Exclude<JetInput, 'skin'>;
 export type JetGoal = 'speed' | 'turning' | 'range' | 'climb';
 export type SpeedLimit = 'thrust' | 'heat' | 'pressure';
-export type ProblemCode = 'tail-small' | 'wing-weak' | 'cannot-take-off' | 'engine-fit' | 'fuel-fit';
-/** `value` is what the design has, `limit` what it needs: tail ratio, wing thickness, metres of runway, body width in metres, tonnes of fuel. */
+export type ProblemCode = 'tail-small' | 'wing-weak' | 'cannot-take-off' | 'engine-fit' | 'fuel-fit' | 'unsteady' | 'too-fast' | 'stubby' | 'wing-fit';
+/** `value` is what the design has, `limit` what it needs: tail ratio, wing thickness, metres of runway, body width in metres, tonnes of fuel, fin size as a share of the wing, lift-off speed in m/s. */
 export interface JetProblem { code: ProblemCode; value: number; limit: number }
 /** `rate` in degrees per second, `speed` in m/s, `height` in metres. */
 export interface Turn { rate: number; g: number; mach: number; speed: number; height: number }
@@ -34,6 +34,7 @@ export interface JetResult {
   /** Degrees. */ maxAngle: number;
   maxLift: number;
   /** Fastest the skin can stand, in the stratosphere. */ skinMach: number;
+  /** Tail fin needed to fly straight, as a share of the wing. */ finShare: number;
   problems: JetProblem[];
 }
 
@@ -95,14 +96,15 @@ const sound = (h: number) => Math.sqrt(1.4 * 287.05287 * (h < 11000 ? 288.15 - 0
 export function createJet(engine: Engine): JetModel {
   const { call, f64 } = engine;
   const flat = (d: JetDesign) => [...INPUTS.map((k) => d[k]), SKINS.indexOf(d.skin)];
-  const load = (d: JetDesign) => { f64(call.input(), 11).set(flat(d)); return Array.from(f64(call.evaluate(), 48)); };
+  const load = (d: JetDesign) => { f64(call.input(), 11).set(flat(d)); return Array.from(f64(call.evaluate(), 56)); };
 
   const evaluate = (design: JetDesign): JetResult => {
     const v = load(design);
     const turn = (i: number, height: number): Turn => ({ rate: v[i], g: v[i + 1], mach: v[i + 2], speed: v[i + 2] * sound(height), height });
     const found: [ProblemCode, number, number][] = [
       ['tail-small', design.tail, v[40]], ['wing-weak', design.thick, v[41]], ['cannot-take-off', v[35], 2500],
-      ['engine-fit', design.width, v[42]], ['fuel-fit', design.fuel, v[43]],
+      ['engine-fit', design.width, v[42]], ['fuel-fit', design.fuel, v[43]], ['unsteady', v[48], v[49]], ['too-fast', v[50], v[51]],
+      ['stubby', v[52], v[53]], ['wing-fit', v[54], v[55]],
     ];
     return {
       weight: { wing: v[0], tails: v[1], body: v[2], gear: v[3], engines: v[4], systems: v[5], fuel: v[6], payload: v[7], empty: v[8], takeoff: v[9] },
@@ -112,7 +114,7 @@ export function createJet(engine: Engine): JetModel {
       ceiling: v[17], climb: v[18],
       sustained: turn(20, 0), instant: turn(23, 0), sustainedHigh: turn(26, 4500), instantHigh: turn(29, 4500),
       range: v[32], cruise: { mach: v[33], height: v[34] }, takeoffRun: v[35], stall: v[36], liftToDrag: v[37], zeroLiftDrag: v[38],
-      tailAuthority: v[44], maxAngle: v[45], maxLift: v[46], skinMach: v[47],
+      tailAuthority: v[44], maxAngle: v[45], maxLift: v[46], skinMach: v[47], finShare: v[48],
       problems: found.filter((_, i) => v[39] & (1 << i)).map(([code, value, limit]) => ({ code, value, limit })),
     };
   };

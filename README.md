@@ -64,9 +64,9 @@ Some tests skip, and say why, until their data is present:
 
 | Part | Result | Limit |
 |---|---|---|
-| Rocket | Ten real Saturn V launches reach orbit with engine cutoff 2.0 s from the real time on average, 5.2 s at worst | A point mass with standard drag formulas |
+| Rocket | Ten real Saturn V launches reach orbit with engine cutoff 2.0 s from the real time on average, 5.2 s at worst | A point mass with standard drag formulas. The checks that stop unbuildable rockets (engine fit, wall load, bending) are first estimates |
 | Wind tunnel | Within 1% of exact answers for wedges and cones. Shock distance ahead of a sphere within 3% of a published NASA table | Two-dimensional or axisymmetric, no friction. A second published fit for spheres differs by up to 9% |
-| Jet | Tuned on the F-16 only. On six other jets, empty weight is off by up to 18% and top speed by up to 33% | First-design formulas, not a flight simulator |
+| Jet | Tuned on the F-16 only. On six other jets, empty weight is off by up to 18% and top speed by up to 33% | First-design formulas, not a flight simulator. Its tail check is too strict for one of the six, the F-8 |
 | Mars landing | Tuned on Spirit. Opportunity, flown untouched, reaches its rockets at 70.0 m/s against a real 71.1 m/s | Its parachute opens about 550 m too low. Breaking a design limit is not the same as crashing |
 | Lost spacecraft | From sightings before the event, the December 2020 flyby of 2020 SO comes out at 0.13 Moon distances, as NASA reported | The method gives a year, not a launch, and one force was added after an early miss |
 | Space junk | The learned correction did not clearly beat the standard method: 1.8% better, 95% range -0.8% to 3.0%. In the first days of live predictions it was worse | Three debris clouds. The truth is another fitted orbit |

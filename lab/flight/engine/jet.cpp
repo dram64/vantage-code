@@ -8,7 +8,7 @@
 
 namespace {
 
-constexpr double FIT_WEIGHT = 1.053;    // F-16A empty weight, 6,607 kg
+constexpr double FIT_WEIGHT = 1.043;    // F-16A empty weight, 6,607 kg
 constexpr double FIT_FRICTION = 1.5;  // F-16 zero-lift drag coefficient, 0.0202 (TP-1538)
 constexpr double FIT_WAVE = 2.0;      // Raymer's middle value for fighters; it already gave the F-16A's Mach 2.02
 constexpr double FIT_VORTEX = .6;     // F-16 lift at 20 to 30 degrees (TP-1538)
@@ -16,9 +16,17 @@ constexpr double FIT_VORTEX = .6;     // F-16 lift at 20 to 30 degrees (TP-1538)
 constexpr double TAPER = .23, ALPHA_REF = 40 * DEG;
 constexpr double G_LIMIT = 9, SAFETY = 1.5, Q_LIMIT = 102100;  // Mach 1.2 at sea level, the F-16's published limit
 constexpr double UNSTABLE = .05, SKIN_LIMIT = .15, RUN_LIMIT = 2500;
+constexpr double SHELL = 23;                      // kg of fighter fuselage per square metre of its surface: the usual textbook figure, not rechecked at the source
+constexpr double OFF = 1.2298;                    // lift-off speed over the slowest it can fly: 1.1 / sqrt(0.8), as in the runway sum
+constexpr double FIN_VOLUME = .113;               // F-16, 5.09 m2
+constexpr double FIN_SLOPE = 3, STEADY = .1;      // fin lift per radian; least yaw stability, per radian (Raymer, chapter 16)
+constexpr double STUB_LOAD = 1200;                 // kg on each square metre of wing outside the body. The F-104, the heaviest loaded of our seven, carries about 900
+constexpr double ROOT = .55;                      // longest the wing may be where it joins, as a share of the body
+constexpr double TIRES = 225 * .514444;           // fastest the wheels may still be on the ground, m/s: 225 knots. Our own limit, not taken from a data sheet
+constexpr double FIN_LIMIT = .3;                  // of the wing; the seven real jets need 0.19 to 0.22 by this sum
 constexpr double LB = .45359237, FT = .3048, FT2 = FT * FT, KN_LB = 224.809;
 
-enum Problem { TAIL = 1, WING = 2, TAKEOFF = 4, ENGINE_FIT = 8, FUEL_FIT = 16 };
+enum Problem { TAIL = 1, WING = 2, TAKEOFF = 4, ENGINE_FIT = 8, FUEL_FIT = 16, UNSTEADY = 32, TOO_FAST = 64, STUBBY = 128, WING_FIT = 256 };
 enum Stop { THRUST, HEAT, PRESSURE };
 constexpr int INPUTS = 11;
 
@@ -95,7 +103,7 @@ struct Jet {
   Part part;
   double empty, full, half;                       // kg: no fuel; full tanks; half fuel, used for speed, height and turns
   double AR, cosHalf, mac, root, fin, exposed, height, diameter, bodyArea, wetBody, wetWing, arm, volume, balance, liftShift;
-  double alphaMax, clMax, vortex, slope0, tailMin, skinUse, hotMach;
+  double share, alphaMax, clMax, vortex, slope0, tailMin, skinUse, hotMach;
   double wave[NM], induced[NM], trim[NM], suction0[NM], suction1[NM], lift[NM], cl[NM];
 };
 
@@ -170,14 +178,18 @@ void shape(Jet &j) {
   const double fine = d.length / j.diameter;
   j.wetBody = PI * j.diameter * d.length * std::pow(clamp(1 - 2 / fine, .1, 1), 2. / 3) * (1 + 1 / (fine * fine));
   j.arm = .34 * d.length;                            // F-16: wing to tail
-  j.fin = .113 * d.span * d.wing / j.arm;            // F-16 fin volume, 5.09 m2
+  // A body wants to swing broadside to the wind (Raymer, chapter 16), and the fin must hold it straight. A fat body on a small wing needs a bigger fin.
+  const double swing = 1.3 * .7 * j.bodyArea * d.length / (d.wing * d.span) * j.height / d.width, needs = (STEADY + swing) / FIN_SLOPE;
+  j.fin = (needs > FIN_VOLUME ? needs : FIN_VOLUME) * d.span * d.wing / j.arm;
   j.wetWing = 2.04 * (j.exposed + d.tail * d.wing + j.fin);
   j.volume = d.tail * j.arm / j.mac;
 
   j.alphaMax = clamp(15 + d.sweep / 4, 15, 30) * DEG;  // the F-16's 25 degree limit at 40 degrees of sweep
+  // The part of the wing buried in the body does not lift. The body around it makes up for some of that, but not on a stubby wing (Raymer, chapter 12).
+  j.share = clamp(1.07 * (1 + inside) * (1 + inside) * j.exposed / d.wing, .05, 1);
   const double s = std::sin(d.sweep * DEG) / std::sin(ALPHA_REF);
-  j.vortex = clamp(FIT_VORTEX * s * s, 0, 1);
-  j.slope0 = slope(j, .2);
+  j.vortex = clamp(FIT_VORTEX * s * s, 0, 1) * j.share;
+  j.slope0 = slope(j, .2) * j.share;
   j.slope0 *= 1 + .9 * (1 - clamp(2 * j.slope0 / (PI * j.AR), 0, .9)) * d.tail;  // the tail lifts too, in the wing's downwash
   j.clMax = liftAt(j, j.alphaMax);
 
@@ -203,7 +215,7 @@ void shape(Jet &j) {
   for (int i = 0; i < NM; i++) {
     const double M = i * DM;
     j.wave[i] = M >= 1.2 ? waveAt(M) : M >= 1.05 ? top : top * (M < 1 ? .5 * std::pow(clamp((M - rise) / (1 - rise), 0, 1), 2.5) : .5 + (M - 1) * 10);
-    const double cl = slope(j, M), b2 = M * M - 1;
+    const double cl = slope(j, M) * j.share, b2 = M * M - 1;
     j.lift[i] = cl;
     j.suction0[i] = 1 / cl;
     j.suction1[i] = 1 / (PI * j.AR);
@@ -240,7 +252,9 @@ void weigh(Jet &j, double mach) {
     const double W2 = .12 * std::pow(flap, .65) * std::pow(G, .62), G3 = std::pow(G, .3);
     p.wing = cover * ((G * W1N + W2 + W3) / (1 + W1N));
     p.tails = cover * (tails * std::pow(G, .66) + fins * G3);
-    p.body = cover * .15 * std::pow(L, .9) * std::pow(G, .61) * (1 + .3 * n);
+    // FLOPS sizes the body by length and load alone. A wide one still has to be covered, so its surface sets the least it can weigh.
+    const double byLoad = .15 * std::pow(L, .9) * std::pow(G, .61) * (1 + .3 * n), byArea = SHELL * j.wetBody / LB;
+    p.body = cover * (byLoad > byArea ? byLoad : byArea);
     const double land = G * .94;
     p.gear = .0105 * std::pow(land, .95) * std::pow(leg, .43) + .04 * std::pow(land, .67) * std::pow(.7 * leg, .43);
     p.engines = engines;
@@ -415,7 +429,9 @@ void perform(Jet &j, Result &r) {
   r.fuelMax = .8 * (.45 * body + .8 * wing);  // tonnes, at 800 kg per cubic metre
   r.thickMin = j.d.thick * std::sqrt(j.skinUse / SKIN_LIMIT);
   r.problems = (j.d.tail < j.tailMin ? TAIL : 0) | (j.skinUse > SKIN_LIMIT ? WING : 0) | (r.run > RUN_LIMIT ? TAKEOFF : 0)
-    | (j.d.width < r.widthMin ? ENGINE_FIT : 0) | (j.d.fuel > r.fuelMax ? FUEL_FIT : 0);
+    | (j.d.width < r.widthMin ? ENGINE_FIT : 0) | (j.d.fuel > r.fuelMax ? FUEL_FIT : 0)
+    | (j.fin > FIN_LIMIT * j.d.wing ? UNSTEADY : 0) | (r.stall * OFF > TIRES ? TOO_FAST : 0)
+    | (j.full > STUB_LOAD * j.exposed ? STUBBY : 0) | (j.root > ROOT * j.d.length ? WING_FIT : 0);
 }
 
 Design IN;
@@ -430,7 +446,9 @@ double headline(const Result &r, int k) {
 /** Relative shortfall on every problem, so the search can walk out of trouble. */
 double trouble(const Jet &j, const Result &r) {
   auto over = [](double need, double have) { return need > have ? (need - have) / (std::fabs(have) + .01) : 0; };
-  return over(j.tailMin, j.d.tail) + over(r.thickMin, j.d.thick) + over(r.run / RUN_LIMIT, 1) + over(r.widthMin, j.d.width) + over(j.d.fuel, r.fuelMax);
+  return over(j.tailMin, j.d.tail) + over(r.thickMin, j.d.thick) + over(r.run / RUN_LIMIT, 1) + over(r.widthMin, j.d.width) + over(j.d.fuel, r.fuelMax)
+    + over(j.fin / (FIN_LIMIT * j.d.wing), 1) + over(r.stall * OFF / TIRES, 1)
+    + over(j.full / (STUB_LOAD * j.exposed), 1) + over(j.root / (ROOT * j.d.length), 1);
 }
 
 unsigned SEED;
@@ -454,7 +472,8 @@ EXPORT(evaluate) double *evaluate() {
     r.sustained.rate, r.sustained.g, r.sustained.mach, r.instant.rate, r.instant.g, r.instant.mach,
     r.sustainedHigh.rate, r.sustainedHigh.g, r.sustainedHigh.mach, r.instantHigh.rate, r.instantHigh.g, r.instantHigh.mach,
     r.range, r.cruiseMach, r.cruiseHeight, r.run, r.stall, r.glide, r.drag0, r.problems, JET.tailMin, r.thickMin, r.widthMin, r.fuelMax,
-    authority, JET.alphaMax / DEG, JET.clMax, JET.hotMach}) *o++ = v;
+    authority, JET.alphaMax / DEG, JET.clMax, JET.hotMach, JET.fin / IN.wing, FIN_LIMIT, r.stall * OFF, TIRES,
+    JET.full / JET.exposed, STUB_LOAD, JET.root, ROOT * IN.length}) *o++ = v;
   return OUT;
 }
 

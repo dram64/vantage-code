@@ -56,6 +56,17 @@ export function takeOff(path: ClimbPoint[], run: number, liftOff: number): { pat
   return { path: out, at: roll };
 }
 
+/** Brakes hold a jet back with about a third of its weight on dry concrete. */
+const BRAKES = 0.35 * G;
+/** A run that never reaches flying speed: full power for as long as the pilot can still stop, then the brakes, to a halt at the end of the runway. */
+export function abortRun(run: number, liftOff: number, runway: number): ClimbPoint[] {
+  const pull = liftOff ** 2 / (2 * run), far = (runway * BRAKES) / (pull + BRAKES), top = Math.sqrt(2 * pull * far), go = top / pull, stop = top / BRAKES, out: ClimbPoint[] = [];
+  const add = (t: number, speed: number, range: number) => out.push({ t, mach: speed / sound(0), height: 0, speed, power: 0, range });
+  for (let i = 0; i <= 24; i++) add((go * i) / 24, (top * i) / 24, far * (i / 24) ** 2);
+  for (let i = 1; i <= 12; i++) { const k = 1 - i / 12; add(go + (stop * i) / 12, top * k, far + (runway - far) * (1 - k * k)); }
+  return out;
+}
+
 /** Smoothly between the grid's steps. */
 export function climbAt(path: ClimbPoint[], t: number): ClimbPoint {
   let i = path.findIndex((p) => p.t >= t);

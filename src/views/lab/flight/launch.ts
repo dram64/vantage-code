@@ -10,8 +10,12 @@ export interface Craft {
   payload: number; tower: number; tTower: number; nose: number; noseShape: number; fin: number; finRoot: number; finTip: number;
   strength: number; thickAir: number; orbit: number; azimuth: number; tilt: number; maxQ: number; side: number; /** Most g the engines are allowed to pull; 0 for no limit. */ maxG: number;
   stages: RealStage[];
+  /** Why it could not even be launched, and by how much it misses. */ flaw?: Flaw; over?: number;
 }
-export type End = 'orbit' | 'stuck' | 'crushed' | 'tumbled' | 'short';
+/** Engines that cannot run at sea level, engines that do not fit, walls that fold under the load, a body too slender to steer. */
+export type Flaw = 'nozzle' | 'crowded' | 'buckled' | 'floppy';
+export type End = 'orbit' | 'stuck' | 'crushed' | 'tumbled' | 'short' | Flaw;
+export const isFlaw = (e: End): e is Flaw => e === 'nozzle' || e === 'crowded' || e === 'buckled' || e === 'floppy';
 const ENDS: End[] = ['orbit', 'stuck', 'crushed', 'tumbled', 'short'];
 
 export interface Launch {
@@ -38,7 +42,12 @@ export function setSky({ call, f64 }: Engine, sky: Sky | null) {
   call.setLevels(sky?.z.length ?? 0);
 }
 
+const NOWHERE: Launch = {
+  end: 'stuck', margin: 0, kick: 0, time: 0, height: 0, left: 0, maxQ: 0, maxQTime: 0, maxQHeight: 0, mach1Time: 0, mach1Height: 0, gimbal: 0, gimbalTime: 0, bend: 0, bendTime: 0, hot: 0, lift: 0,
+  gees: [0, 0, 0], fastest: [0, 0, 0], rows: 0, stage: 0, speed: 0, mass: 0,
+};
 export function launch({ call, f64 }: Engine, craft: Craft, kick = 0): Launch {
+  if (craft.flaw) return { ...NOWHERE, end: craft.flaw, margin: -(craft.over ?? 1), mass: craft.payload };
   f64(call.craft(), 1 + CRAFT.length + 3 * STAGE.length).set([craft.stages.length, ...CRAFT.map((k) => craft[k]), ...craft.stages.flatMap((s) => STAGE.map((k) => s[k]))]);
   call.launch(kick);
   const o = [...f64(call.result(), 27)];
